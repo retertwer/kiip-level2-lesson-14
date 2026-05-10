@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KIIP Level 2 Lesson 14 Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Freehand&family=Kantumruy+Pro:wght@100;400;700&display=swap');
+        body { font-family: 'Kantumruy Pro', sans-serif; background-color: #f0f2f5; }
+        .korean { font-family: 'Noto Sans KR', sans-serif; }
+        .option-card:hover { transform: translateY(-2px); transition: all 0.2s; }
+        .progress-bar { transition: width 0.3s ease-in-out; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen pb-10">
+
+<div id="app" class="max-w-2xl mx-auto px-4 pt-6">
+    <!-- Header -->
+    <div class="bg-white rounded-2xl shadow-sm p-4 mb-6 flex justify-between items-center border-b-4 border-blue-500">
+        <div>
+            <h1 class="text-xl font-bold text-gray-800">KIIP កម្រិត 2 - មេរៀនទី 14</h1>
+            <p class="text-sm text-gray-500">비자 연장 신청을 하려면 어떻게 해야 돼요?</p>
+        </div>
+        <div class="text-right">
+            <span id="scoreDisplay" class="text-blue-600 font-bold text-lg">0</span>
+            <span class="text-gray-400">/ 30</span>
+        </div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="w-full bg-gray-200 rounded-full h-2.5 mb-6">
+        <div id="progressBar" class="bg-blue-500 h-2.5 rounded-full progress-bar" style="width: 0%"></div>
+    </div>
+
+    <!-- Power-ups -->
+    <div id="powerUps" class="grid grid-cols-3 gap-2 mb-6">
+        <button onclick="quizManager.usePowerUp('translateQuest')" class="bg-white border-2 border-orange-100 p-2 rounded-xl text-sm flex items-center justify-center gap-2 hover:bg-orange-50 transition">
+            <i class="fas fa-language text-orange-500"></i> បកប្រែសំណួរ
+        </button>
+        <button onclick="quizManager.usePowerUp('fiftyFifty')" class="bg-white border-2 border-purple-100 p-2 rounded-xl text-sm flex items-center justify-center gap-2 hover:bg-purple-50 transition">
+            <i class="fas fa-half-stroke text-purple-500"></i> កាត់ 50/50
+        </button>
+        <button onclick="quizManager.usePowerUp('translateOptions')" class="bg-white border-2 border-green-100 p-2 rounded-xl text-sm flex items-center justify-center gap-2 hover:bg-green-50 transition">
+            <i class="fas fa-list-check text-green-500"></i> បកប្រែចម្លើយ
+        </button>
+    </div>
+
+    <!-- Question Container -->
+    <div id="quizContainer" class="space-y-6">
+        <!-- Question content will be injected here -->
+    </div>
+
+    <!-- Navigation -->
+    <div id="navContainer" class="mt-8 flex justify-between hidden">
+        <button id="prevBtn" onclick="quizManager.prevQuestion()" class="px-6 py-2 bg-gray-200 text-gray-700 rounded-xl font-medium hover:bg-gray-300">ថយក្រោយ</button>
+        <button id="nextBtn" onclick="quizManager.nextQuestion()" class="px-6 py-2 bg-blue-600 text-white rounded-xl font-medium hover:bg-blue-700">បន្ទាប់</button>
+    </div>
+</div>
+
+<script>
+const questions = [
+    // 1-10 Vocabulary & Grammar
+    {
+        type: "vocabulary",
+        question: "다음 빈칸에 알맞은 것을 고르세요.\n\n비자를 (      ) 신청을 하러 출입국 외국인청에 가요.",
+        options: ["연장하려고", "신청하려고", "준비하려고", "예약하려고"],
+        correct: 0,
+        translation: "ជ្រើសរើសពាក្យត្រឹមត្រូវបំពេញចន្លោះ។\n\nខ្ញុំទៅការិយាល័យអន្តោប្រវេសន៍ដើម្បី (......) ទិដ្ឋាការ (Visa)។",
+        explanation: "<b>연장하다</b> មានន័យថា 'ពន្យារ'។ នៅពេលចង់បន្តទិដ្ឋាការដែលហួសកំណត់ យើងប្រើពាក្យ 비자 연장។",
+        wordBreakdown: ["비자: ទិដ្ឋាការ", "연장하다: ពន្យារ", "신청하다: ដាក់ពាក្យ"]
+    },
+    {
+        type: "vocabulary",
+        question: "외국인등록증을 만들 때 사진이 (      ).",
+        options: ["필요해요", "불편해요", "어려워요", "중요해요"],
+        correct: 0,
+        translation: "នៅពេលធ្វើកាតស្នាក់នៅ (ARC) រូបថតគឺ (......)។",
+        explanation: "<b>필요하다</b> មានន័យថា 'ចាំបាច់/ត្រូវការ'។ ការធ្វើកាត ARC ត្រូវការរូបថត និងឯកសារផ្សេងៗ។",
+        wordBreakdown: ["외국인등록증: កាតស្នាក់នៅជនបរទេស", "사진: រូបថត", "필요하다: ត្រូវការ/ចាំបាច់"]
+    },
+    {
+        type: "vocabulary",
+        question: "출입국 외국인청에 사람이 많아서 미리 (      )을 해야 돼요.",
+        options: ["연락", "방문", "예약", "신청"],
+        correct: 2,
+        translation: "ដោយសារនៅការិយាល័យអន្តោប្រវេសន៍មានមនុស្សច្រើន ត្រូវតែ (......) ជាមុន។",
+        explanation: "<b>예약</b> (ការកក់/ណាត់ជួប) ជាការចាំបាច់មុននឹងទៅការិយាល័យអន្តោប្រវេសន៍ដើម្បីកុំឱ្យរង់ចាំយូរ។",
+        wordBreakdown: ["미리: ជាមុន", "예약: ការកក់/ណាត់"]
+    },
+    {
+        type: "grammar",
+        question: "가: 사진을 안 가져왔는데 나중에 가져와도 돼요?\n나: 네, 내일 (      ).",
+        options: ["가져와야 돼요", "가져오면 돼요", "가져와도 돼요", "가져와야겠어요"],
+        correct: 2,
+        translation: "ក៖ ខ្ញុំអត់បានយកផ្ដិតរូបមកទេ តើអាចយកមកថ្ងៃក្រោយបានទេ?\nខ៖ បាទ ថ្ងៃស្អែក (......)។",
+        explanation: "<b>-어도 되다</b> ប្រើសម្រាប់សុំការអនុញ្ញាត ឬបញ្ជាក់ថាធ្វើអ្វីមួយបាន។",
+        wordBreakdown: ["나중에: ថ្ងៃក្រោយ", "-어도 되다: អាច...បាន"]
+    },
+    {
+        type: "grammar",
+        question: "비자를 연장(      ) 어떤 서류가 필요해요?",
+        options: ["하려면", "하러", "하고", "하니까"],
+        correct: 0,
+        translation: "(......) ពន្យារទិដ្ឋាការ តើត្រូវការឯកសារអ្វីខ្លះ?",
+        explanation: "<b>-으려면</b> ប្រើដើម្បីបង្ហាញពីបំណង ឬលក្ខខណ្ឌដែលត្រូវធ្វើដើម្បីសម្រេចគោលដៅ (ប្រសិនបើចង់...)។",
+        wordBreakdown: ["서류: ឯកសារ", "-으려면: ប្រសិនបើចង់..."]
+    },
+    {
+        type: "vocabulary",
+        question: "서류를 제출하기 전에 (      )를 내야 합니다.",
+        options: ["수수료", "번호표", "준비물", "기한"],
+        correct: 0,
+        translation: "មុននឹងដាក់ឯកសារ ត្រូវតែបង់ (......)។",
+        explanation: "<b>수수료</b> គឺ 'កម្រៃសេវា/លុយបង់សេវា'។ រាល់ការបន្តទិដ្ឋាការតែងតែមានសេវាបង់ប្រាក់។",
+        wordBreakdown: ["제출하다: ដាក់/ប្រគល់", "수수료: កម្រៃសេវា"]
+    },
+    {
+        type: "grammar",
+        question: "가: 여기에 앉(      )?\n나: 네, 앉으세요.",
+        options: ["아도 돼요", "아야 돼요", "으려면", "을까요"],
+        correct: 0,
+        translation: "ក៖ តើខ្ញុំ (......) អង្គុយទីនេះបានទេ?\nខ៖ បាទ សូមអង្គុយចុះ។",
+        explanation: " 앉다 + -어도 되다 -> <b>앉아도 돼요?</b> (តើអាចអង្គុយបានទេ?)",
+        wordBreakdown: ["앉다: អង្គុយ"]
+    },
+    {
+        type: "grammar",
+        question: "한국에서 일(      ) 비자가 있어야 합니다.",
+        options: ["하려면", "하려고", "하러", "하니까"],
+        correct: 0,
+        translation: "(......) ធ្វើការនៅកូរ៉េ ត្រូវតែមានទិដ្ឋាការ។",
+        explanation: "ប្រើ <b>-으려면</b> ដើម្បីបញ្ជាក់លក្ខខណ្ឌចាំបាច់៖ ប្រសិនបើចង់ធ្វើការ ត្រូវតែមាន Visa។",
+        wordBreakdown: ["일하다: ធ្វើការ", "있어야 하다: ត្រូវតែមាន"]
+    },
+    {
+        type: "vocabulary",
+        question: "체류 (      )이 지나기 전에 비자를 연장해야 돼요.",
+        options: ["기간", "신청", "업무", "장소"],
+        correct: 0,
+        translation: "ត្រូវតែពន្យារ Visa មុនពេល (......) ស្នាក់នៅអស់កំណត់។",
+        explanation: "<b>체류 기간</b> មានន័យថា 'រយៈពេលស្នាក់នៅ'។",
+        wordBreakdown: ["체류: ការស្នាក់នៅ", "기간: រយៈពេល"]
+    },
+    {
+        type: "grammar",
+        question: "가: 내일 친구 집에 놀러 가도 돼요?\n나: 그럼요. (      ).",
+        options: ["와도 돼요", "오면 안 돼요", "와야 돼요", "왔어요"],
+        correct: 0,
+        translation: "ក៖ តើស្អែកខ្ញុំទៅលេងផ្ទះមិត្តភក្តិបានទេ?\nខ៖ ប្រាកដណាស់ (......)។",
+        explanation: "ប្រើ <b>-어도 되다</b> ក្នុងប្រយោគស្របដើម្បីអនុញ្ញាត។",
+        wordBreakdown: ["그럼요: ប្រាកដណាស់/ពិតមែនហើយ"]
+    },
+
+    // 11-25 Reading Comprehension
+    {
+        type: "reading",
+        question: "다음 글을 읽고 질문에 답하세요.\n\n[한국에 체류하는 외국인은 체류 기간이 끝나기 전에 비자를 연장해야 합니다. 연장 신청을 하려면 출입국 외국인청에 가야 합니다. 갈 때는 여권, 외국인등록증, 신청서 등을 준비해야 합니다. 요즘은 방문 예약이 필수이므로 하이코리아 홈페이지에서 예약을 해야 합니다.]\n\n질문: 비자를 연장할 때 꼭 필요한 서류가 아닌 것은 무엇입니까?",
+        options: ["여권", "신청서", "고향 사진", "외국인등록증"],
+        correct: 2,
+        translation: "អានអត្ថបទខាងក្រោម៖\n[ជនបរទេសដែលស្នាក់នៅកូរ៉េត្រូវតែពន្យារ Visa មុនពេលផុតកំណត់។ ដើម្បីពន្យារ ត្រូវទៅការិយាល័យអន្តោប្រវេសន៍។ ពេលទៅត្រូវត្រៀម លិខិតឆ្លងដែន, កាតស្នាក់នៅ, ពាក្យសុំ ជាដើម។ សព្វថ្ងៃការកក់ទុកមុនជាការចាំបាច់ ដូចនេះត្រូវកក់តាមវិបសាយ HiKorea។]\n\nសំណួរ៖ តើរបស់មួយណាដែលមិនចាំបាច់សម្រាប់ពន្យារ Visa?",
+        explanation: "ក្នុងអត្ថបទបញ្ជាក់ថាត្រូវមាន 여권 (Passport), 외국인등록증 (ARC), និង 신청서 (Application)។ ប៉ុន្តែ <b>고향 사진</b> (រូបថតស្រុកកំណើត) មិនត្រូវការឡើយ។",
+        wordBreakdown: ["필수: ការចាំបាច់", "준비하다: ត្រៀម"]
+    },
+    {
+        type: "reading",
+        question: "위 글의 내용과 같은 것은 무엇입니까?",
+        options: ["비자 연장은 집에서 할 수 있습니다.", "방문 예약을 꼭 해야 합니다.", "서류는 필요하지 않습니다.", "체류 기간이 끝나고 연장합니다."],
+        correct: 1,
+        translation: "តើចំណុចណាដែលត្រូវនឹងអត្ថបទខាងលើ?",
+        optionsTranslation: ["ការពន្យារ Visa អាចធ្វើនៅផ្ទះបាន", "ត្រូវតែធ្វើការកក់ទុកមុន", "មិនត្រូវការឯកសារទេ", "ពន្យារពេលក្រោយពេលផុតកំណត់ស្នាក់នៅ"],
+        explanation: "ក្នុងអត្ថបទនិយាយថា '방문 예약이 필수이므로' (ការកក់ទុកមុនជាការចាំបាច់)។",
+        wordBreakdown: ["내용: ខ្លឹមសារ", "같다: ដូច/ត្រូវ"]
+    },
+    {
+        type: "reading",
+        question: "다음 중 '연장하다'와 의미가 비슷한 것은?",
+        options: ["길게 하다", "짧게 하다", "멈추다", "끝내다"],
+        correct: 0,
+        translation: "តើពាក្យណាដែលមានន័យស្រដៀងនឹង '연장하다' (ពន្យារ)?",
+        explanation: "<b>연장하다</b> គឺធ្វើឱ្យរយៈពេលវែងជាងមុន ដូចនេះត្រូវនឹង <b>길게 하다</b>។",
+        wordBreakdown: ["비슷하다: ស្រដៀង", "길게: ឱ្យវែង/យូរ"]
+    },
+    {
+        type: "reading",
+        question: "이 글의 제목으로 알맞은 것은?\n\n[은행에서 통장을 만들려면 신분증이 필요합니다. 외국인등록증이나 여권을 가져가면 됩니다. 도장이 없으면 서명을 해도 됩니다.]",
+        options: ["은행 이용 방법", "비자 연장 신청", "출입국 관리", "인터넷 뱅킹"],
+        correct: 0,
+        translation: "ជ្រើសរើសចំណងជើងដែលសមស្របនឹងអត្ថបទ៖\n[ដើម្បីធ្វើសៀវភៅធនាគារ ត្រូវមានអត្តសញ្ញាណប័ណ្ណ។ យកកាត ARC ឬ Passport ទៅក៏បាន។ បើគ្មានត្រាទេ អាចស៊ីញ៉េក៏បាន។]",
+        explanation: "អត្ថបទនេះនិយាយអំពីការប្រើប្រាស់សេវាធនាគារ (은행 이용)។",
+        wordBreakdown: ["통장: សៀវភៅធនាគារ", "신분증: អត្តសញ្ញាណប័ណ្ណ"]
+    },
+    {
+        type: "reading",
+        question: "위 글에서 도장이 없으면 무엇을 해도 됩니까?",
+        options: ["지문", "사진", "서명", "복사"],
+        correct: 2,
+        translation: "តាមអត្ថបទខាងលើ បើគ្មានត្រា តើអាចធ្វើអ្វីជំនួសបាន?",
+        explanation: "អត្ថបទបញ្ជាក់ថា '도장이 없으면 서명을 해도 됩니다' (បើគ្មានត្រា អាចស៊ីញ៉េបាន)។",
+        wordBreakdown: ["도장: ត្រា", "서명: ស៊ីញ៉េ/ហត្ថលេខា"]
+    },
+    {
+        type: "reading",
+        question: "다음 안내문을 읽고 질문에 답하세요.\n\n[출입국 외국인청 이용 안내]\n- 업무 시간: 평일 09:00 ~ 18:00\n- 점심 시간: 12:00 ~ 13:00\n- 예약 방법: 하이코리아 홈페이지\n\n질문: 언제 출입국 외국인청에 갈 수 있습니까?",
+        options: ["토요일 오후 2시", "수요일 낮 12시 30분", "월요일 오전 10시", "일요일 오전 11시"],
+        correct: 2,
+        translation: "អានសេចក្តីជូនដំណឹង៖\n[ការប្រើប្រាស់ការិយាល័យអន្តោប្រវេសន៍]\n- ម៉ោងធ្វើការ៖ ថ្ងៃធម្មតា ០៩:០០ ~ ១៨:០០\n- ម៉ោងបាយ៖ ១២:០០ ~ ១៣:០០\n- របៀបកក់៖ វិបសាយ HiKorea\n\nសំណួរ៖ តើពេលណាដែលអ្នកអាចទៅបាន?",
+        explanation: "អាចទៅបានតែថ្ងៃចន្ទ-សុក្រ (평일) ក្រៅម៉ោងបាយ។ ដូចនេះ <b>월요일 오전 10시</b> ជាចម្លើយត្រឹមត្រូវ។",
+        wordBreakdown: ["평일: ថ្ងៃធម្មតា(ចន្ទ-សុក្រ)", "업무 시간: ម៉ោងធ្វើការ"]
+    },
+    {
+        type: "reading",
+        question: "질문: 비자를 연장하려면 어디로 가야 합니까?",
+        options: ["은행", "출입국 외국인청", "우체국", "주민센터"],
+        correct: 1,
+        translation: "សំណួរ៖ ប្រសិនបើចង់ពន្យារ Visa តើត្រូវទៅកន្លែងណា?",
+        explanation: "រាល់កិច្ចការងារទាក់ទងនឹង Visa ត្រូវធ្វើនៅ <b>출입국 외국인청/사무소</b> (ការិយាល័យអន្តោប្រវេសន៍)។",
+        wordBreakdown: ["어디로: ទៅឯណា"]
+    },
+    {
+        type: "reading",
+        question: "다음 문장 중 틀린 것을 고르세요.",
+        options: ["비자를 연장하려면 예약을 해야 돼요.", "신청서를 작성하지 않아도 돼요.", "외국인등록증을 가져가야 돼요.", "수수료를 내야 돼요."],
+        correct: 1,
+        translation: "ជ្រើសរើសប្រយោគដែល 'ខុស'៖",
+        optionsTranslation: ["ដើម្បីពន្យារ Visa ត្រូវតែកក់ទុកមុន", "មិនបាច់បំពេញពាក្យសុំក៏បាន", "ត្រូវតែយកកាត ARC ទៅ", "ត្រូវតែបង់ប្រថ្លៃសេវា"],
+        explanation: "រាល់ការដាក់ពាក្យអ្វីមួយ <b>ពាក្យសុំ (신청서)</b> គឺជាឯកសារមូលដ្ឋានដែលមិនអាចខ្វះបាន។",
+        wordBreakdown: ["틀린 것: ចំណុចខុស", "작성하다: បំពេញ/សរសេរ"]
+    },
+    {
+        type: "reading",
+        question: "이 글의 내용과 다른 것은 무엇입니까?\n\n[출입국 외국인청은 예약 없이 방문하면 오랫동안 기다려야 합니다. 그래서 방문 예약이 필요합니다. 홈페이지에서 지역과 날짜를 선택하여 예약할 수 있습니다.]",
+        options: ["예약을 하면 안 기다려도 됩니다.", "예약 없이 가면 많이 기다립니다.", "홈페이지에서 예약할 수 있습니다.", "예약은 전화로만 할 수 있습니다."],
+        correct: 3,
+        translation: "តើចំណុចណាដែលខុសពីអត្ថបទខាងលើ?",
+        explanation: "អត្ថបទបញ្ជាក់ថាអាចកក់តាម <b>홈페이지</b> (Website) មិនមែន '전화로만' (តាមតែទូរស័ព្ទ) នោះទេ។",
+        wordBreakdown: ["방문: ការទៅដល់/ការចូលជួប", "선택하다: ជ្រើសរើស"]
+    },
+    {
+        type: "reading",
+        question: "빈칸에 들어갈 알맞은 말은?\n\n가: 한국에서 운전을 (      ) 어떻게 해야 돼요?\n나: 면허증이 있어야 돼요.",
+        options: ["하려면", "해도", "하니까", "하지만"],
+        correct: 0,
+        translation: "បំពេញចន្លោះ៖\nក៖ (......) បើកបរនៅកូរ៉េ តើត្រូវធ្វើដូចម្តេច?\nខ៖ ត្រូវតែមានបណ្ណបើកបរ។",
+        explanation: "ប្រើ <b>-으려면</b> សម្រាប់សួរពីលក្ខខណ្ឌដើម្បីសម្រេចបំណងអ្វីមួយ។",
+        wordBreakdown: ["운전하다: បើកបរ", "면허증: បណ្ណបើកបរ"]
+    },
+    {
+        type: "reading",
+        question: "이 글을 쓴 이유는 무엇입니까?\n\n[외국인등록증을 잃어버렸습니다. 재발급 신청을 하려면 출입국 외국인청에 가야 합니다. 서류를 준비해서 이번 주 금요일에 갈 것입니다.]",
+        options: ["친구를 만나기 위해", "외국인등록증을 다시 만들기 위해", "여행을 가기 위해", "한국어를 배우기 위해"],
+        correct: 1,
+        translation: "តើគោលបំណងនៃការសរសេរអត្ថបទនេះគឺអ្វី?\n[ខ្ញុំបានបាត់កាត ARC។ ដើម្បីធ្វើវាឡើងវិញ ខ្ញុំត្រូវទៅការិយាល័យអន្តោប្រវេសន៍។ ខ្ញុំនឹងត្រៀមឯកសារហើយទៅនៅថ្ងៃសុក្រនេះ។]",
+        explanation: "<b>재발급</b> មានន័យថា 'ការធ្វើសារជាថ្មី/ការចេញឱ្យវិញ' នៅពេលបាត់បង់កាត។",
+        wordBreakdown: ["잃어버리다: បាត់", "재발급: ការធ្វើសារជាថ្មី"]
+    },
+    {
+        type: "reading",
+        question: "다음 대화의 빈칸에 알맞은 것은?\n\n가: 여기서 담배를 (      )?\n나: 아니요, 안 돼요. 밖으로 나가세요.",
+        options: ["피워도 돼요", "피워야 돼요", "피우려면", "피우니까"],
+        correct: 0,
+        translation: "បំពេញចន្លោះ៖\nក៖ តើខ្ញុំ (......) ជក់បារីនៅទីនេះបានទេ?\nខ៖ ទេ មិនបានទេ។ សូមចេញទៅខាងក្រៅ។",
+        explanation: "ប្រើ <b>-어도 되다</b> ដើម្បីសុំការអនុញ្ញាត។",
+        wordBreakdown: ["담배: បារី", "피우다: ជក់"]
+    },
+    {
+        type: "reading",
+        question: "질문: 비자 연장 업무는 언제 합니까?",
+        options: ["주말에만", "평일 업무 시간에", "점심 시간에만", "공휴일에"],
+        correct: 1,
+        translation: "សំណួរ៖ តើកិច្ចការការពន្យារ Visa ធ្វើនៅពេលណា?",
+        explanation: "ស្ថាប័នរដ្ឋធ្វើការនៅថ្ងៃធម្មតា (ចន្ទ-សុក្រ) ក្នុងម៉ោងធ្វើការ (09:00 - 18:00)។",
+        wordBreakdown: ["공휴일: ថ្ងៃបុណ្យឈប់សម្រាក"]
+    },
+    {
+        type: "reading",
+        question: "다음 문장의 의미가 같은 것은?\n\n[비자를 연장하려면 서류를 제출해야 합니다.]",
+        options: ["연장해도 제출해야 합니다.", "연장하기 위해 제출해야 합니다.", "연장하고 제출해야 합니다.", "연장하니까 제출해야 합니다."],
+        correct: 1,
+        translation: "តើប្រយោគណាដែលមានន័យដូចនឹង [ដើម្បីពន្យារ Visa ត្រូវតែដាក់ឯកសារ]?",
+        explanation: "<b>-으려면</b> មានន័យស្រដៀងនឹង <b>-기 위해(서)</b> (ដើម្បី...)។",
+        wordBreakdown: ["제출하다: ដាក់/ប្រគល់"]
+    },
+    {
+        type: "reading",
+        question: "이 안내문에서 알 수 없는 것은?\n\n[외국인 등록 안내]\n준비물: 여권, 사진 1매, 수수료 3만 원\n장소: 관할 출입국 외국인청",
+        options: ["준비물", "수수료 금액", "담당자 이름", "등록 장소"],
+        correct: 2,
+        translation: "តើចំណុចណាដែល 'មិនអាចដឹង' តាមរយៈសេចក្តីជូនដំណឹងនេះ?",
+        explanation: "ក្នុងសេចក្តីជូនដំណឹងមិនមានប្រាប់ <b>담당자 이름</b> (ឈ្មោះអ្នកទទួលបន្ទុក) ឡើយ។",
+        wordBreakdown: ["알 수 없다: មិនអាចដឹង/រកមិនឃើញ"]
+    },
+
+    // 26-30 Culture & Society
+    {
+        type: "culture",
+        question: "한국에서 비자 연장이나 외국인 등록을 하려면 어디에 가야 합니까?",
+        options: ["경찰서", "출입국 외국인청(사무소)", "소방서", "시청"],
+        correct: 1,
+        translation: "តើត្រូវទៅកន្លែងណាដើម្បីធ្វើការពន្យារ Visa ឬចុះឈ្មោះជនបរទេសនៅកូរ៉េ?",
+        explanation: "<b>출입국 외국인청(사무소)</b> គឺជាកន្លែងសម្រាប់គ្រប់គ្រងការស្នាក់នៅរបស់ជនបរទេស។",
+        wordBreakdown: ["외국인 등록: ការចុះឈ្មោះជនបរទេស"]
+    },
+    {
+        type: "culture",
+        question: "출입국 외국인청에 방문하기 전에 예약을 할 수 있는 홈페이지 이름은 무엇입니까?",
+        options: ["네이버", "구글", "하이코리아(Hi Korea)", "정부24"],
+        correct: 2,
+        translation: "តើវិបសាយឈ្មោះអ្វីដែលប្រើសម្រាប់កក់ទុកមុនពេលទៅការិយាល័យអន្តោប្រវេសន៍?",
+        explanation: "<b>하이코리아 (Hi Korea)</b> គឺជាវិបសាយផ្លូវការសម្រាប់ជនបរទេសនៅកូរ៉េ។",
+        wordBreakdown: ["방문 예약: ការកក់ទុកដើម្បីចូលជួប"]
+    },
+    {
+        type: "culture",
+        question: "출입국 외국인청에 갈 때 신분을 확인하기 위해 꼭 가져가야 하는 것은 무엇입니까?",
+        options: ["고향 음식", "여권이나 외국인등록증", "가족 사진", "한국어 책"],
+        correct: 1,
+        translation: "តើអ្វីដែលអ្នកត្រូវយកតាមខ្លួនដើម្បីបញ្ជាក់អត្តសញ្ញាណនៅពេលទៅការិយាល័យអន្តោប្រវេសន៍?",
+        explanation: "ត្រូវតែមាន <b>여권</b> (Passport) ឬ <b>외국인등록증</b> (ARC) ដើម្បីបញ្ជាក់ថាអ្នកជាអ្នកណា។",
+        wordBreakdown: ["신분 확인: ការបញ្ជាក់អត្តសញ្ញាណ"]
+    },
+    {
+        type: "culture",
+        question: "방문 예약을 한 후에 출입국 외국인청에 가면 무엇을 확인해야 합니까?",
+        options: ["예약 시간과 번호", "직원 이름", "점심 메뉴", "버스 시간"],
+        correct: 0,
+        translation: "ក្រោយពេលកក់រួច ពេលទៅដល់ការិយាល័យអន្តោប្រវេសន៍ តើអ្នកត្រូវពិនិត្យមើលអ្វី?",
+        explanation: "អ្នកត្រូវមើល <b>ម៉ោងកក់ និងលេខរង់ចាំ</b> របស់អ្នកនៅលើអេក្រង់បង្ហាញ។",
+        wordBreakdown: ["번호: លេខ"]
+    },
+    {
+        type: "culture",
+        question: "출입국 외국인청은 보통 토요일과 일요일에도 업무를 합니까?",
+        options: ["네, 합니다.", "아니요, 평일에만 합니다.", "오전에만 합니다.", "밤에만 합니다."],
+        correct: 1,
+        translation: "តើការិយាល័យអន្តោប្រវេសន៍ជាធម្មតាធ្វើការនៅថ្ងៃសៅរ៍ និងអាទិត្យដែរឬទេ?",
+        explanation: "<b>아니요, 평일에만 합니다.</b> ស្ថាប័នរដ្ឋភាគច្រើនឈប់សម្រាកនៅថ្ងៃចុងសប្តាហ៍។",
+        wordBreakdown: ["보통: ជាធម្មតា", "주말: ថ្ងៃចុងសប្តាហ៍"]
+    }
+];
+
+const quizManager = {
+    currentIdx: 0,
+    score: 0,
+    answers: new Array(questions.length).fill(null),
+    powerUps: { translateQuest: false, translateOptions: false, fiftyFiftyUsed: new Set() },
+    reviewMode: false,
+
+    init() {
+        this.renderQuestion();
+    },
+
+    renderQuestion() {
+        const q = questions[this.currentIdx];
+        const container = document.getElementById('quizContainer');
+        const isAnswered = this.answers[this.currentIdx] !== null;
+        
+        document.getElementById('progressBar').style.width = `${((this.currentIdx + 1) / questions.length) * 100}%`;
+        
+        let optionsHtml = q.options.map((opt, i) => {
+            let bgColor = 'bg-white border-gray-200';
+            let icon = '';
+            
+            if (isAnswered) {
+                if (i === q.correct) {
+                    bgColor = 'bg-green-100 border-green-500 ring-2 ring-green-200';
+                    icon = '<i class="fas fa-check-circle text-green-600 ml-auto"></i>';
+                } else if (i === this.answers[this.currentIdx]) {
+                    bgColor = 'bg-red-100 border-red-500 ring-2 ring-red-200';
+                    icon = '<i class="fas fa-times-circle text-red-600 ml-auto"></i>';
+                } else {
+                    bgColor = 'bg-gray-50 border-gray-100 opacity-60';
+                }
+            }
+
+            const hiddenClass = (!isAnswered && this.powerUps.fiftyFiftyUsed.has(this.currentIdx) && i !== q.correct && i !== (q.correct + 1) % 4) ? 'invisible' : '';
+            const optTranslation = (this.powerUps.translateOptions || isAnswered) && q.optionsTranslation ? `<p class="text-xs text-gray-500 mt-1">${q.optionsTranslation[i]}</p>` : '';
+
+            return `
+                <div onclick="quizManager.checkAnswer(${i})" class="option-card ${bgColor} ${hiddenClass} border-2 p-4 rounded-2xl cursor-pointer flex items-center gap-3 transition shadow-sm">
+                    <span class="w-8 h-8 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-sm">${i + 1}</span>
+                    <div class="flex-1">
+                        <p class="korean font-medium text-gray-800">${opt}</p>
+                        ${optTranslation}
+                    </div>
+                    ${icon}
+                </div>
+            `;
+        }).join('');
+
+        container.innerHTML = `
+            <div class="bg-white rounded-3xl shadow-md p-6 border border-gray-100">
+                <div class="flex justify-between items-start mb-4">
+                    <span class="px-3 py-1 bg-blue-100 text-blue-600 rounded-full text-xs font-bold uppercase tracking-wider">${q.type}</span>
+                    <button onclick="quizManager.speakCurrent()" class="w-10 h-10 bg-blue-50 text-blue-500 rounded-full hover:bg-blue-100 transition flex items-center justify-center">
+                        <i class="fas fa-volume-up"></i>
+                    </button>
+                </div>
+                
+                <div class="mb-6">
+                    <p class="korean text-lg font-bold text-gray-800 leading-relaxed whitespace-pre-line">${q.question}</p>
+                    ${(this.powerUps.translateQuest || isAnswered) ? `<p class="mt-4 text-gray-600 border-l-4 border-orange-400 pl-3 italic text-sm">${q.translation}</p>` : ''}
+                </div>
+
+                <div class="grid grid-cols-1 gap-3">
+                    ${optionsHtml}
+                </div>
+
+                ${isAnswered ? `
+                    <div class="mt-8 p-5 bg-blue-50 rounded-2xl border border-blue-100 animate-fadeIn">
+                        <h4 class="font-bold text-blue-800 mb-2 flex items-center gap-2">
+                            <i class="fas fa-lightbulb"></i> ការពន្យល់ (Explanation)
+                        </h4>
+                        <p class="text-gray-700 text-sm mb-4 leading-relaxed">${q.explanation}</p>
+                        <div class="flex flex-wrap gap-2">
+                            ${q.wordBreakdown.map(w => `<span class="px-2 py-1 bg-white text-xs text-blue-600 rounded-lg border border-blue-100 font-medium"># ${w}</span>`).join('')}
+                        </div>
+                    </div>
+                ` : ''}
+            </div>
+        `;
+
+        document.getElementById('navContainer').classList.remove('hidden');
+        document.getElementById('prevBtn').disabled = this.currentIdx === 0;
+        document.getElementById('nextBtn').innerText = (this.currentIdx === questions.length - 1) ? 'មើលលទ្ធផល' : 'សំណួរបន្ទាប់';
+    },
+
+    checkAnswer(idx) {
+        if (this.answers[this.currentIdx] !== null) return;
+        this.answers[this.currentIdx] = idx;
+        if (idx === questions[this.currentIdx].correct) {
+            this.score++;
+            document.getElementById('scoreDisplay').innerText = this.score;
+        }
+        this.renderQuestion();
+    },
+
+    nextQuestion() {
+        if (this.currentIdx < questions.length - 1) {
+            this.currentIdx++;
+            this.renderQuestion();
+        } else {
+            this.showResult();
+        }
+    },
+
+    prevQuestion() {
+        if (this.currentIdx > 0) {
+            this.currentIdx--;
+            this.renderQuestion();
+        }
+    },
+
+    usePowerUp(type) {
+        if (type === 'translateQuest') this.powerUps.translateQuest = !this.powerUps.translateQuest;
+        if (type === 'translateOptions') this.powerUps.translateOptions = !this.powerUps.translateOptions;
+        if (type === 'fiftyFifty') this.powerUps.fiftyFiftyUsed.add(this.currentIdx);
+        this.renderQuestion();
+    },
+
+    speakCurrent() {
+        const text = questions[this.currentIdx].question;
+        const url = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(text)}&tl=ko&client=tw-ob`;
+        
+        const audio = new Audio(url);
+        audio.play().catch(() => {
+            const ut = new SpeechSynthesisUtterance(text);
+            ut.lang = 'ko-KR';
+            window.speechSynthesis.speak(ut);
+        });
+    },
+
+    showResult() {
+        const container = document.getElementById('quizContainer');
+        const percentage = Math.round((this.score / questions.length) * 100);
+        let msg = percentage >= 80 ? "អស្ចារ្យណាស់! (Excellent)" : percentage >= 50 ? "ធ្វើបានល្អ! (Good Job)" : "ព្យាយាមម្ដងទៀត! (Keep trying)";
+        
+        container.innerHTML = `
+            <div class="bg-white rounded-3xl shadow-xl p-8 text-center border-2 border-blue-500">
+                <div class="w-24 h-24 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <i class="fas fa-trophy text-4xl"></i>
+                </div>
+                <h2 class="text-3xl font-bold text-gray-800 mb-2">លទ្ធផលរបស់អ្នក</h2>
+                <p class="text-5xl font-black text-blue-600 mb-4">${this.score} / ${questions.length}</p>
+                <div class="w-full bg-gray-200 rounded-full h-4 mb-4">
+                    <div class="bg-blue-500 h-4 rounded-full" style="width: ${percentage}%"></div>
+                </div>
+                <p class="text-xl font-bold text-gray-700 mb-8">${msg}</p>
+                <div class="grid grid-cols-1 gap-3">
+                    <button onclick="location.reload()" class="w-full py-4 bg-blue-600 text-white rounded-2xl font-bold shadow-lg shadow-blue-200">ធ្វើតេស្តម្ដងទៀត</button>
+                    <button onclick="quizManager.reviewAll()" class="w-full py-4 bg-gray-100 text-gray-700 rounded-2xl font-bold">ឆែកមើលចម្លើយឡើងវិញ</button>
+                </div>
+            </div>
+        `;
+        document.getElementById('navContainer').classList.add('hidden');
+        document.getElementById('powerUps').classList.add('hidden');
+    },
+
+    reviewAll() {
+        this.currentIdx = 0;
+        this.reviewMode = true;
+        document.getElementById('powerUps').classList.remove('hidden');
+        this.renderQuestion();
+    }
+};
+
+window.onload = () => quizManager.init();
+</script>
+
+</body>
+</html>
